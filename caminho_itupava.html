@@ -1,0 +1,582 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caminho do Itupava - Aplicativo Arqueológico</title>
+    <style>
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #D2691E;
+            --accent-color: #CD853F;
+            --light-color: #F5F5DC;
+            --dark-color: #2F4F4F;
+            --text-color: #333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+        
+        body {
+            background-color: #f8f4e9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%238B4513"/><path d="M0,50 L100,50 M50,0 L50,100" stroke="%23D2691E" stroke-width="2"/></svg>');
+            background-size: cover;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+        
+        .authors {
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+        
+        .interactive-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .interactive-area {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .map-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .map-image {
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(139, 69, 19, 0.1), rgba(139, 69, 19, 0.1)),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="%23F5F5DC"/><path d="M50,50 L350,50 L350,350 L50,350 Z" fill="none" stroke="%238B4513" stroke-width="2"/><path d="M100,100 L300,100 L300,300 L100,300 Z" fill="none" stroke="%23D2691E" stroke-width="1"/><circle cx="200" cy="200" r="5" fill="%238B4513"/></svg>');
+            background-size: cover;
+            border-radius: var(--border-radius);
+            position: relative;
+        }
+        
+        .map-point {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+        
+        .map-point:hover {
+            transform: scale(1.2);
+            background-color: var(--secondary-color);
+        }
+        
+        .point-1 { top: 30%; left: 25%; }
+        .point-2 { top: 45%; left: 60%; }
+        .point-3 { top: 65%; left: 40%; }
+        .point-4 { top: 55%; left: 75%; }
+        .point-5 { top: 35%; left: 70%; }
+        .point-6 { top: 70%; left: 20%; }
+        
+        .info-panel {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+        
+        .artifact-title {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+        }
+        
+        .artifact-image {
+            width: 100%;
+            height: 200px;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-color);
+            font-style: italic;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .artifact-description {
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        
+        .timeline-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: var(--primary-color);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+        
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border: 4px solid var(--primary-color);
+            border-radius: 50%;
+            top: 15px;
+            right: -10px;
+            z-index: 1;
+        }
+        
+        .left {
+            left: 0;
+        }
+        
+        .right {
+            left: 50%;
+        }
+        
+        .right::after {
+            left: -10px;
+        }
+        
+        .timeline-content {
+            padding: 20px;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timeline-date {
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+        
+        .gallery-section {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .gallery-item {
+            height: 200px;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            transform: translateY(100%);
+            transition: var(--transition);
+        }
+        
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--dark-color);
+            color: white;
+            border-radius: var(--border-radius);
+            margin-top: 40px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            max-width: 800px;
+            max-height: 80vh;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .modal-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-caption {
+            padding: 15px;
+            background-color: white;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: bold;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ARQUEOLOGIA DO CAMINHO DO ITUPAVA</h1>
+            <p class="subtitle">Mais perto de você</p>
+            <div class="authors">
+                <p>Julio Cesar Teles Tranar | Claudia Ines Farellada</p>
+            </div>
+        </header>
+        
+        <div class="interactive-area">
+            <div class="map-container">
+                <h2 class="section-title">Descubra os Achados Arqueológicos</h2>
+                <div class="map-image">
+                    <div class="map-point point-1" data-point="1">1</div>
+                    <div class="map-point point-2" data-point="2">2</div>
+                    <div class="map-point point-3" data-point="3">3</div>
+                    <div class="map-point point-4" data-point="4">4</div>
+                    <div class="map-point point-5" data-point="5">5</div>
+                    <div class="map-point point-6" data-point="6">6</div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <h3 class="artifact-title">Ruína de Engenho de Erva Mate</h3>
+                <div class="artifact-image" id="artifact-image">
+                    <!-- Imagem será carregada via JavaScript -->
+                </div>
+                <div class="artifact-description" id="artifact-description">
+                    Clique nos pontos do mapa para explorar os achados arqueológicos do Caminho do Itupava.
+                </div>
+            </div>
+        </div>
+        
+        <div class="timeline-section">
+            <h2 class="section-title">Linha do Tempo do Caminho do Itupava</h2>
+            <div class="timeline">
+                <div class="timeline-item left">
+                    <div class="timeline-content">
+                        <div class="timeline-date">Século XIX - Início</div>
+                        <p>Calçamento do Caminho do Itupava com pedras, transformando a trilha milenar dos povos originários em uma via estruturada entre o litoral e o planalto curitibano.</p>
+                    </div>
+                </div>
+                <div class="timeline-item right">
+                    <div class="timeline-content">
+                        <div class="timeline-date">Século XIX - Meados</div>
+                        <p>Construção de engenhos hidráulicos de erva mate ao longo do caminho, utilizando a topografia para aproveitamento da água como força motriz.</p>
+                    </div>
+                </div>
+                <div class="timeline-item left">
+                    <div class="timeline-content">
+                        <div class="timeline-date">Século XIX - Segunda Metade</div>
+                        <p>Período de maior atividade comercial, com circulação de produtos como a louça francesa (faiança fina) e garrafas de vinho importado.</p>
+                    </div>
+                </div>
+                <div class="timeline-item right">
+                    <div class="timeline-content">
+                        <div class="timeline-date">Atualidade</div>
+                        <p>O Caminho do Itupava é hoje uma importante rota histórica e turística, com vestígios arqueológicos que testemunham seu passado comercial e cultural.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="gallery-section">
+            <h2 class="section-title">Galeria de Achados Arqueológicos</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item" data-image="1">
+                    <div class="gallery-image" style="background-color: #D2B48C;"></div>
+                    <div class="gallery-caption">Ruína de Engenho de Erva Mate</div>
+                </div>
+                <div class="gallery-item" data-image="2">
+                    <div class="gallery-image" style="background-color: #DEB887;"></div>
+                    <div class="gallery-caption">Fragmento de Louça em Faiança Fina</div>
+                </div>
+                <div class="gallery-item" data-image="3">
+                    <div class="gallery-image" style="background-color: #BC8F8F;"></div>
+                    <div class="gallery-caption">Telha Gótica Colonial</div>
+                </div>
+                <div class="gallery-item" data-image="4">
+                    <div class="gallery-image" style="background-color: #A0522D;"></div>
+                    <div class="gallery-caption">Fundo de Garrafa de Vinho</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>SEMANA DO PATRIMÔNIO CULTURAL | 11 A 17 DE AGOSTO</p>
+            <p>CAMINHOS DO PATRIMÔNIO | A CONVERGÊNCIA NACIONAL</p>
+            <p>Pesquisa e curadoria: Arqueólogo Julio Cesar Telles Thomaz</p>
+            <p>Fotografia e edição: Ricardo Letenski - Geógrafo, CPC/SEEC-PR</p>
+            <p>Apoio: Parque Estadual Pico do Marumbi</p>
+        </footer>
+    </div>
+    
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <div class="modal-image" id="modalImage"></div>
+            <div class="modal-caption" id="modalCaption"></div>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos artefatos arqueológicos
+        const artifacts = {
+            1: {
+                title: "Ruína de Engenho de Erva Mate",
+                image: "engenho",
+                description: "Ruína remanescente de engenho hidráulico de erva mate do século XIX. Muro de arrimo em alvenaria de pedras irregulares com junta seca no Caminho do Itupava. Detalhe de calha de roda d'água em alvenaria de pedras irregulares."
+            },
+            2: {
+                title: "Fragmento de Louça em Faiança Fina",
+                image: "louca",
+                description: "Fragmento de louça em faiança fina pintada a mão. Deposição superficial em interior de ruína de engenho hidráulico de erva mate do século XIX. Caminho do Itupava."
+            },
+            3: {
+                title: "Telha Gótica Colonial",
+                image: "telha",
+                description: "Telha gótica colonial da cobertura original da Casa da Barreira, metade do século XIX. Caminho do Itupava. Fragmento de telha gótica colonial fixado em argamassa de cal de conchas."
+            },
+            4: {
+                title: "Fundo de Garrafa de Vinho",
+                image: "garrafa",
+                description: "Fundo de garrafa importada de vinho. Entorno de ruína de pedra. Caminho do Itupava. Deposição superficial de fundos de garrafas e telha no entorno de ruínas em pedra."
+            },
+            5: {
+                title: "Caminho do Itupava Calçado",
+                image: "caminho",
+                description: "Com traçado milenar relacionado aos povos originários, o Caminho do Itupava, via histórica de ligação entre o litoral e o planalto curitibano, foi calçado com pedras no início do século XIX."
+            },
+            6: {
+                title: "Drenagem Superficial Original",
+                image: "drenagem",
+                description: "Drenagem superficial original do início do século XIX no Caminho do Itupava. Sistema de escoamento de águas pluviais que demonstra a engenharia da época."
+            }
+        };
+
+        // Elementos da interface
+        const artifactTitle = document.querySelector('.artifact-title');
+        const artifactImage = document.getElementById('artifact-image');
+        const artifactDescription = document.getElementById('artifact-description');
+        const mapPoints = document.querySelectorAll('.map-point');
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const modalCaption = document.getElementById('modalCaption');
+        const modalClose = document.getElementById('modalClose');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+
+        // Função para atualizar o painel de informações
+        function updateInfoPanel(pointId) {
+            const artifact = artifacts[pointId];
+            
+            if (artifact) {
+                artifactTitle.textContent = artifact.title;
+                artifactDescription.textContent = artifact.description;
+                
+                // Criar uma representação visual do artefato
+                artifactImage.innerHTML = '';
+                artifactImage.style.background = `linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), 
+                                                radial-gradient(circle, #DEB887, #A0522D)`;
+                artifactImage.textContent = `Imagem: ${artifact.title}`;
+            }
+        }
+
+        // Adicionar eventos aos pontos do mapa
+        mapPoints.forEach(point => {
+            point.addEventListener('click', function() {
+                const pointId = this.getAttribute('data-point');
+                updateInfoPanel(pointId);
+                
+                // Destacar o ponto selecionado
+                mapPoints.forEach(p => p.style.backgroundColor = 'var(--accent-color)');
+                this.style.backgroundColor = 'var(--secondary-color)';
+            });
+        });
+
+        // Adicionar eventos aos itens da galeria
+        galleryItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const imageId = this.getAttribute('data-image');
+                const artifact = artifacts[imageId];
+                
+                if (artifact) {
+                    modalImage.style.background = `linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), 
+                                                 radial-gradient(circle, #DEB887, #A0522D)`;
+                    modalImage.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; height:400px; color:white; font-size:1.2rem;">Imagem: ${artifact.title}</div>`;
+                    modalCaption.textContent = artifact.description;
+                    modal.style.display = 'flex';
+                }
+            });
+        });
+
+        // Fechar modal
+        modalClose.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Inicializar com o primeiro ponto
+        updateInfoPanel(1);
+        document.querySelector('.point-1').style.backgroundColor = 'var(--secondary-color)';
+    </script>
+</body>
+</html>
